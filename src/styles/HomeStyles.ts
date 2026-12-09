@@ -14,5 +14,5 @@ export const styles = StyleSheet.create({
   gridContainer: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 15, gap: 10 },
   moodCard: { backgroundColor: '#212121', width: '47%', padding: 20, borderRadius: 8, marginBottom: 10 },
   moodText: { color: '#fff', fontWeight: 'bold' },
-  scrollPadding: { height: 120 } // Espace pour le lecteur
+  scrollPadding: { height: 20 } // ✅ On réduit à 20 car la barre ne cache plus le contenu
 });

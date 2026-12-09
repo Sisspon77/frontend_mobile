@@ -1,19 +1,18 @@
 import { View, Text, FlatList, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
-import { useAuthStore } from '../store/authStore';
-import { apiFetch } from '../api/client';
-import { useMusicPlayer } from '../hooks/useMusicPlayer';
-import SongCard from '../components/SongCard';
-import MiniPlayer from '../components/MiniPlayer';
-import { styles } from '../styles/HomeStyles';
+import { useAuthStore } from '../../store/authStore';
+import { apiFetch } from '../../api/client';
+import { useMusicPlayer } from '../../hooks/useMusicPlayer';
+import { useBottomPadding } from '../../hooks/useBottomPadding';
+import SongCard from '../../components/SongCard';
+import { openSongMenu } from '../../store/menuStore';
+import { styles } from '../../styles/HomeStyles';
 
 export default function HomeScreen() {
-  const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
-  
-  const { playSong, togglePlay } = useMusicPlayer();
+  const { playSong } = useMusicPlayer();
+  const paddingBottom = useBottomPadding();
 
   const { data: recommendations, isLoading: isLoadingRecos } = useQuery({
     queryKey: ['home_recos'],
@@ -25,17 +24,12 @@ export default function HomeScreen() {
     queryFn: () => apiFetch('/api/recommendations/moods'),
   });
 
-  const handleLogout = () => {
-    logout();
-    router.replace('/');
-  };
-
   return (
-    <View style={{ flex: 1 }}>
-      <ScrollView style={styles.container}>
+    <View style={{ flex: 1, backgroundColor: '#030303' }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom }}>
         <View style={styles.header}>
           <Text style={styles.greeting}>Bonjour, {user}</Text>
-          <TouchableOpacity onPress={handleLogout} style={styles.logoutBtn}>
+          <TouchableOpacity onPress={logout} style={styles.logoutBtn}>
             <Text style={styles.logoutText}>Déconnexion</Text>
           </TouchableOpacity>
         </View>
@@ -50,7 +44,7 @@ export default function HomeScreen() {
             data={recommendations || []}
             keyExtractor={(item: any) => item.id}
             renderItem={({ item }: { item: any }) => (
-              <SongCard song={item} onPress={() => playSong(item)} />
+              <SongCard song={item} onPress={() => playSong(item, recommendations)} onLongPress={() => openSongMenu(item)} />
             )}
             contentContainerStyle={{ paddingHorizontal: 20, gap: 15 }}
           />
@@ -72,12 +66,7 @@ export default function HomeScreen() {
             )}
           </View>
         )}
-        
-        <View style={styles.scrollPadding} />
       </ScrollView>
-
-      {/* Le lecteur est appelé ici, séparé de la logique */}
-      <MiniPlayer onTogglePlay={togglePlay} />
     </View>
   );
 }
